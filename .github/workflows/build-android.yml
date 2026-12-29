@@ -36,7 +36,14 @@ jobs:
           fi
 
           echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
-
+      - name: Fix AlertDialog import
+        run: |
+          MAIN_ACTIVITY="$(find "$PROJECT_DIR" -name MainActivity.kt -print -quit)"
+          if [ -z "$MAIN_ACTIVITY" ]; then
+            echo "MainActivity.kt not found"
+            exit 1
+          fi
+          sed -i '/^import androidx.appcompat.app.AppCompatActivity$/i import androidx.appcompat.app.AlertDialog' "$MAIN_ACTIVITY"
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
